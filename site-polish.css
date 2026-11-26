@@ -43,9 +43,9 @@
 .prep-footer { background: var(--site-ink); color: var(--site-surface); }
 .prep-footer a { color: color-mix(in oklab, var(--site-surface) 80%, var(--site-ink)); }
 .prep-footer a:hover { color: var(--site-gold); }
-.suvira-ai-prep-fab { position: fixed; left: 24px; bottom: 24px; z-index: 60; background: var(--site-ink); color: var(--site-surface); border: 1px solid var(--site-gold); border-radius: 6px; padding: 11px 16px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; text-decoration: none; box-shadow: var(--site-shadow); transition: transform 180ms ease, background 180ms ease; }
+.suvira-ai-prep-fab { position: fixed; left: 20px; bottom: 20px; z-index: 60; background: var(--site-ink); color: var(--site-surface); border: 1px solid var(--site-gold); border-radius: 999px; padding: 9px 15px; font-family: 'DM Sans', sans-serif; font-size: 12.5px; font-weight: 600; text-decoration: none; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22); transition: transform 180ms ease, background 180ms ease; }
 .suvira-ai-prep-fab:hover { background: var(--site-action); transform: translateY(-2px); color: var(--site-surface); }
-@media (max-width: 768px) { .suvira-ai-prep-fab { left: 16px; bottom: 78px; padding: 9px 13px; font-size: 12px; } }
+@media (max-width: 768px) { .suvira-ai-prep-fab { left: 14px; bottom: 76px; padding: 8px 12px; font-size: 11.5px; } }
 
 /* Shared polish loads after all original page styles. */
 html,
@@ -1177,8 +1177,54 @@ body:has(.suvira-confirmation) {
 }
 
 @media(max-width:768px) {
-  .suvira-site #waBubble {
-    bottom: 78px !important;
+  .suvira-site #waBubble,
+  .suvira-site .whatsapp-float,
+  .suvira-site .whatsapp-float-btn,
+  .whatsapp-float,
+  .whatsapp-float-btn {
+    bottom: 76px !important;
+    right: 14px !important;
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 1.45rem !important;
+  }
+
+  .suvira-site .contact-float,
+  .contact-float {
+    bottom: 134px !important;
+    right: 14px !important;
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 1.15rem !important;
+  }
+
+  .suvira-site .scroll-top,
+  .scroll-top {
+    bottom: 192px !important;
+    right: 14px !important;
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  #mbar {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+
+  #mbar > a,
+  #mbar > button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding: 10px 4px !important;
+    font-size: 11.5px !important;
+  }
+
+  #mbar > button {
+    flex: 1.35 1 0 !important;
   }
 }
 
@@ -3077,8 +3123,8 @@ body:has(.suvira-confirmation) {
 
 /* Extra flying Suvira butterflies + drifting sparkle accents */
 .horizon-butterfly-2 {
-  right: auto;
-  left: 4%;
+  right: 38%;
+  left: auto;
   bottom: auto;
   top: 14%;
   width: 48px;
@@ -3358,14 +3404,16 @@ body:has(.suvira-confirmation) {
 .suvira-site .horizon-chip {
   top: auto;
   bottom: 80px;
-  width: 164px;
-  min-height: 64px;
-  border-radius: 8px;
+  width: 178px;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
   animation: horizonRise 900ms 300ms both;
 }
 
 .suvira-site .horizon-chip-1 {
-  right: max(212px, calc((100% - 1256px) / 2 + 180px));
+  right: max(226px, calc((100% - 1256px) / 2 + 194px));
 }
 
 .suvira-site .horizon-chip-2 {
@@ -3454,13 +3502,17 @@ body:has(.suvira-confirmation) {
 .suvira-site .horizon-hero .container,
 .suvira-site .horizon-hero .horizon-copy {
   position: relative;
-  z-index: 4;
+  z-index: 6;
 }
 
 .suvira-site .horizon-chip,
-.suvira-site .horizon-location,
-.suvira-site .horizon-butterfly {
-  z-index: 4;
+.suvira-site .horizon-location {
+  z-index: 5;
+}
+
+.suvira-site .horizon-butterfly,
+.suvira-site .hero-fly-icon {
+  z-index: 2 !important;
 }
 
 @media (max-width: 900px) {

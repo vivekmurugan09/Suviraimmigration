@@ -99,9 +99,9 @@ root_tokens_css = """/* Root design tokens and AI Preparation FAB from src/style
 .prep-footer { background: var(--site-ink); color: var(--site-surface); }
 .prep-footer a { color: color-mix(in oklab, var(--site-surface) 80%, var(--site-ink)); }
 .prep-footer a:hover { color: var(--site-gold); }
-.suvira-ai-prep-fab { position: fixed; left: 24px; bottom: 24px; z-index: 60; background: var(--site-ink); color: var(--site-surface); border: 1px solid var(--site-gold); border-radius: 6px; padding: 11px 16px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; text-decoration: none; box-shadow: var(--site-shadow); transition: transform 180ms ease, background 180ms ease; }
+.suvira-ai-prep-fab { position: fixed; left: 20px; bottom: 20px; z-index: 60; background: var(--site-ink); color: var(--site-surface); border: 1px solid var(--site-gold); border-radius: 999px; padding: 9px 15px; font-family: 'DM Sans', sans-serif; font-size: 12.5px; font-weight: 600; text-decoration: none; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22); transition: transform 180ms ease, background 180ms ease; }
 .suvira-ai-prep-fab:hover { background: var(--site-action); transform: translateY(-2px); color: var(--site-surface); }
-@media (max-width: 768px) { .suvira-ai-prep-fab { left: 16px; bottom: 78px; padding: 9px 13px; font-size: 12px; } }
+@media (max-width: 768px) { .suvira-ai-prep-fab { left: 14px; bottom: 76px; padding: 8px 12px; font-size: 11.5px; } }
 """
 
 site_polish_path = os.path.join(DIST, "site-polish.css")
