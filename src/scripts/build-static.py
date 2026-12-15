@@ -1622,11 +1622,131 @@ with open(os.path.join(ROOT, "public", "_redirects"), "w", encoding="utf-8") as 
 HEADERS_CONTENT = """/*
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
 """
 with open(os.path.join(DIST, "_headers"), "w", encoding="utf-8") as f:
     f.write(HEADERS_CONTENT)
 with open(os.path.join(ROOT, "public", "_headers"), "w", encoding="utf-8") as f:
     f.write(HEADERS_CONTENT)
+
+# 8b. SEO post-processing of every built HTML page (image dimensions, alt text,
+#     external link rel, meta/title length) so crawlers that do not run JS see it.
+import struct
+
+_dim_cache = {}
+
+def _image_size(path):
+    if path in _dim_cache:
+        return _dim_cache[path]
+    size = None
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(26)
+            if head[:8] == b"\x89PNG\r\n\x1a\n":
+                size = struct.unpack(">II", head[16:24])
+            elif head[:2] == b"\xff\xd8":
+                fh.seek(2)
+                while True:
+                    marker = fh.read(2)
+                    if len(marker) < 2 or marker[0] != 0xFF:
+                        break
+                    if marker[1] in (0xC0, 0xC1, 0xC2):
+                        fh.read(3)
+                        h, w = struct.unpack(">HH", fh.read(4))
+                        size = (w, h)
+                        break
+                    seglen = struct.unpack(">H", fh.read(2))[0]
+                    fh.seek(seglen - 2, 1)
+    except Exception:
+        size = None
+    _dim_cache[path] = size
+    return size
+
+def _alt_from_src(src):
+    name = os.path.splitext(os.path.basename(src.split("?")[0]))[0]
+    name = re.sub(r"[-_]+", " ", name).strip()
+    return ("Suvira Immigration - " + name) if name else "Suvira Immigration"
+
+def _fix_img(m):
+    tag = m.group(0)
+    src_m = re.search(r'\ssrc="([^"]*)"', tag)
+    if not src_m:
+        return tag
+    src = src_m.group(1)
+    if "facebook.com/tr" in src or "display:none" in tag.replace(" ", ""):
+        return tag
+    if not re.search(r'\salt="[^"]+"', tag):
+        alt = 'alt="%s"' % html.escape(_alt_from_src(src), quote=True)
+        if re.search(r'\salt=""', tag):
+            tag = re.sub(r'\salt=""', " " + alt, tag, count=1)
+        else:
+            tag = tag.replace("<img", "<img " + alt, 1)
+    if not (re.search(r'\swidth="', tag) and re.search(r'\sheight="', tag)):
+        local = None
+        if src.startswith("/"):
+            local = os.path.join(DIST, src.split("?")[0].lstrip("/"))
+        elif src.startswith("https://www.suviraimmigration.com/"):
+            local = os.path.join(DIST, src.split("?")[0][len("https://www.suviraimmigration.com/"):])
+        dims = _image_size(local) if local and os.path.exists(local) else None
+        flag = re.match(r"https://flagcdn\.com/w(\d+)/", src)
+        if flag:
+            dims = (int(flag.group(1)), round(int(flag.group(1)) * 0.75))
+        if dims and not re.search(r'\swidth="', tag) and not re.search(r'\sheight="', tag):
+            tag = tag.replace("<img", '<img width="%d" height="%d"' % dims, 1)
+    return tag
+
+def _fix_anchor(m):
+    tag = m.group(0)
+    href = re.search(r'\shref="(https?://[^"]+)"', tag)
+    if not href or "suviraimmigration.com" in href.group(1):
+        return tag
+    rel = re.search(r'\srel="([^"]*)"', tag)
+    vals = set(rel.group(1).split()) if rel else set()
+    vals |= {"noopener", "noreferrer"}
+    new = ' rel="%s"' % " ".join(sorted(vals))
+    if rel:
+        return tag.replace(rel.group(0), new, 1)
+    return tag.replace("<a", "<a" + new, 1)
+
+def _trim(text, limit):
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:-&|")
+    return cut + "\u2026"
+
+def _fix_meta(m):
+    tag = m.group(0)
+    c = re.search(r'content="([^"]*)"', tag)
+    if not c:
+        return tag
+    val = html.unescape(c.group(1))
+    if len(val) <= 160:
+        return tag
+    return tag.replace(c.group(0), 'content="%s"' % html.escape(_trim(val, 158), quote=True), 1)
+
+def _fix_title(m):
+    t = html.unescape(m.group(1)).strip()
+    if len(t) > 60:
+        t = t.replace("| Suvira Immigration Chennai", "| Suvira").replace("| Suvira Immigration", "| Suvira")
+    return "<title>%s</title>" % html.escape(t, quote=False)
+
+for _dp, _dn, _fns in os.walk(DIST):
+    for _fn in _fns:
+        if not _fn.endswith(".html"):
+            continue
+        _p = os.path.join(_dp, _fn)
+        with open(_p, encoding="utf-8", errors="ignore") as fh:
+            _s = fh.read()
+        _o = _s
+        _s = re.sub(r"<img\b[^>]*>", _fix_img, _s)
+        _s = re.sub(r"<a\b[^>]*>", _fix_anchor, _s)
+        _s = re.sub(r'<meta\b[^>]*(?:name|property)="(?:description|og:description|twitter:description)"[^>]*>', _fix_meta, _s)
+        _s = re.sub(r"<title>(.*?)</title>", _fix_title, _s, count=1, flags=re.S)
+        if _s != _o:
+            with open(_p, "w", encoding="utf-8") as fh:
+                fh.write(_s)
 
 # 9. Mirror static build into ROOT for Cloudflare Pages (deploying from root directory)
 ROOT_PRESERVE = {".git", ".github", "src", "public", "scripts", "node_modules", "package.json", "package-lock.json", "tsconfig.json", "vite.config.ts", "README.md", "AGENTS.md", "dist", "supabase", "Dockerfile", "nginx.conf", ".dockerignore", "buildpush"}
