@@ -1694,7 +1694,7 @@ def _fix_img(m):
         if flag:
             dims = (int(flag.group(1)), round(int(flag.group(1)) * 0.75))
         if dims and not re.search(r'\swidth="', tag) and not re.search(r'\sheight="', tag):
-            tag = tag.replace("<img", '<img width="%d" height="%d"' % dims, 1)
+            tag = tag.replace("<img", '<img width="%d" height="%d" data-dim-auto="1"' % dims, 1)
     return tag
 
 def _fix_anchor(m):

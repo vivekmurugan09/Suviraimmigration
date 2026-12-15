@@ -18,6 +18,10 @@ img {
   max-width: 100%;
 }
 
+/* Intrinsic width/height attributes (for layout-shift prevention) must never distort images. */
+:where(img[data-dim-auto]) {
+  height: auto;
+}
 .suvira-site .suvira-navbar {
   border-bottom: 1px solid var(--site-line);
   box-shadow: 0 2px 12px color-mix(in oklab, var(--site-ink) 6%, transparent);
