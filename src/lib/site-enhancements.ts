@@ -19,6 +19,25 @@ export function installSiteEnhancements(root: HTMLElement, navigate = (path: str
     window.location.replace(`https://www.suviraimmigration.com${window.location.pathname}${window.location.search}${window.location.hash}`);
   }
 
+  // SEO/perf hygiene: safe external links, lazy images, alt text fallbacks.
+  root.querySelectorAll<HTMLAnchorElement>('a[href^="http"]').forEach(a => {
+    try {
+      if (new URL(a.href).origin === window.location.origin) return;
+    } catch { return; }
+    const rel = new Set((a.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+    rel.add('noopener');
+    rel.add('noreferrer');
+    a.setAttribute('rel', [...rel].join(' '));
+  });
+  root.querySelectorAll<HTMLImageElement>('img').forEach((img, index) => {
+    if (index > 1 && !img.hasAttribute('loading') && !img.closest('header,.suvira-hero,.horizon-hero,.study-hero-slides')) img.setAttribute('loading', 'lazy');
+    if (!img.hasAttribute('decoding')) img.setAttribute('decoding', 'async');
+    if (!img.hasAttribute('alt')) {
+      const label = (img.getAttribute('title') || img.getAttribute('src') || '').split('/').pop()?.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim();
+      img.setAttribute('alt', label ? `Suvira Immigration – ${label}` : 'Suvira Immigration');
+    }
+  });
+
   // Header menu links (desktop nav + mobile drawer) open in a new browser tab.
   document.addEventListener('click', event => {
     const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
